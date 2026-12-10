@@ -1,0 +1,108 @@
+﻿@model IEnumerable<ltwebend.Models.SANPHAM>
+@{
+    ViewBag.Title = "Quản Lý Sản Phẩm";
+    Layout = "~/Views/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">Danh sách trái cây trong kho (@(Model != null ? Model.Count() : 0) sản phẩm)</h5>
+    <a href="@Url.Action("ThemSanPham", "Admin")" class="btn btn-warning text-white fw-bold">
+        <i class="fas fa-plus me-1"></i> Thêm sản phẩm mới
+    </a>
+</div>
+
+<div class="admin-card p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width: 60px;">Mã</th>
+                    <th style="width: 90px;">Hình ảnh</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th>Đơn giá</th>
+                    <th>Tồn kho</th>
+                    <th>Nổi bật</th>
+                    <th>Trạng thái</th>
+                    <th style="width: 150px;" class="text-center">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        string imgUrl = ltwebend.Models.SANPHAM.ResolveImageUrl(item.AnhBia);
+                        <tr>
+                            <td><strong>#@item.MaSP</strong></td>
+                            <td>
+                                <img src="@imgUrl" 
+                                     alt="@item.TenSP" 
+                                     class="rounded border" 
+                                     style="width: 64px; height: 64px; object-fit: cover;" 
+                                     onerror="this.onerror=null;this.src='/Content/assets/img/products/product-img-1.jpg';" />
+                            </td>
+                            <td>
+                                <div class="fw-bold text-dark">@item.TenSP</div>
+                                <small class="text-muted">File ảnh: @(string.IsNullOrEmpty(item.AnhBia) ? "product-img-1.jpg" : item.AnhBia)</small>
+                            </td>
+                            <td>
+                                <span class="badge badge-secondary bg-secondary">@(item.DANHMUC != null ? item.DANHMUC.TenDanhMuc : "Chưa phân loại")</span>
+                            </td>
+                            <td class="text-danger fw-bold">
+                                @(item.GiaBan.HasValue ? item.GiaBan.Value.ToString("N0") : "0") VND / @(item.DonViTinh ?? "Kg")
+                            </td>
+                            <td>
+                                @if (item.SoLuongTon > 10)
+                                {
+                                    <span class="badge badge-success bg-success">@item.SoLuongTon</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-danger bg-danger">@item.SoLuongTon (Sắp hết)</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.NoiBat == 1)
+                                {
+                                    <span class="badge badge-warning bg-warning text-dark"><i class="fas fa-star me-1"></i>Nổi bật</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-light bg-light text-muted">Thường</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.TrangThai == 1)
+                                {
+                                    <span class="badge badge-success bg-success">Đang bán</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-danger bg-danger">Ngưng bán</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <a href="@Url.Action("SuaSanPham", "Admin", new { id = item.MaSP })" class="btn btn-sm btn-outline-primary me-1" title="Sửa">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="@Url.Action("XoaSanPham", "Admin", new { id = item.MaSP })" 
+                                   class="btn btn-sm btn-outline-danger" 
+                                   onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này không?');" 
+                                   title="Xóa">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" class="text-center py-4 text-muted">Chưa có sản phẩm nào.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

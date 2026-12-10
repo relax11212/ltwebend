@@ -1,0 +1,26 @@
+﻿{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Chạy Web Fruitkha (IIS Express)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "Build Website (CSC)",
+      "program": "C:\\Program Files\\IIS Express\\iisexpress.exe",
+      "args": [
+        "/path:${workspaceFolder}",
+        "/port:5000"
+      ],
+      "cwd": "${workspaceFolder}",
+      "stopAtEntry": false,
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "Successfully registered URL \"http://localhost:5000/\"",
+        "uriFormat": "http://localhost:5000"
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+﻿<div class="contact-from-section mt-150 mb-150">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mb-5 mb-lg-0">
+                <div class="form-title">
+                    <h2>Bạn có câu hỏi nào không?</h2>
+                    <p>Chúng tôi luôn sẵn sàng giải đáp mọi thắc mắc của bạn về sản phẩm và đơn hàng. Hãy gửi tin nhắn cho chúng tôi và đội ngũ hỗ trợ sẽ phản hồi bạn trong thời gian sớm nhất.</p>
+                </div>
+
+                @if (TempData["ThongBaoLienHe"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert" style="margin-bottom: 25px;">
+                        <i class="fas fa-check-circle me-2"></i> @TempData["ThongBaoLienHe"]
+                    </div>
+                }
+
+                @if (TempData["LoiLienHe"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-bottom: 25px;">
+                        <i class="fas fa-exclamation-triangle me-2"></i> @TempData["LoiLienHe"]
+                    </div>
+                }
+
+                <div class="contact-form">
+                    @using (Html.BeginForm("GuiLienHe", "Default", FormMethod.Post, new { id = "fruitkha-contact" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <p>
+                            <input type="text" placeholder="Họ và tên *" name="HoTen" id="name" required>
+                            <input type="email" placeholder="Địa chỉ Email *" name="Email" id="email" required>
+                        </p>
+                        <p>
+                            <input type="tel" placeholder="Số điện thoại" name="DienThoai" id="phone">
+                            <input type="text" placeholder="Chủ đề liên hệ *" name="TieuDe" id="subject" required>
+                        </p>
+                        <p>
+                            <textarea name="NoiDung" id="message" cols="30" rows="10" placeholder="Nội dung lời nhắn hoặc yêu cầu của bạn *" required></textarea>
+                        </p>
+                        <p>
+                            <input type="submit" value="Gửi tin nhắn">
+                        </p>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="contact-form-wrap">
+                    <div class="contact-form-box">
+                        <h4><i class="fas fa-map"></i> Địa chỉ cửa hàng</h4>
+                        <p>195 Hà Duy Tập, Phường Bình Kiến <br> TP. Tuy Hòa / Đắk Lắk </p>
+                    </div>
+                    <div class="contact-form-box">
+                        <h4><i class="far fa-clock"></i> Giờ mở cửa</h4>
+                        <p>Thứ 2 - Thứ 6 : 8:00 - 21:00 <br> Thứ 7 - Chủ Nhật: 8:00 - 20:00 </p>
+                    </div>
+                    <div class="contact-form-box">
+                        <h4><i class="fas fa-address-book"></i> Thông tin hỗ trợ</h4>
+                        <p>Hotline: +84 337 570 623 <br> Email: nhathuytran071206@gmail.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,70 @@
+﻿@model IEnumerable<ltwebend.Models.ACCOUNT>
+@{
+    ViewBag.Title = "Quản Trị Tài Khoản & Phân Quyền";
+    Layout = "~/Views/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">Danh sách tài khoản nội bộ</h5>
+    <a href="@Url.Action("TaoTaiKhoan", "Admin")" class="btn btn-primary fw-bold">
+        <i class="fas fa-user-plus me-1"></i> Tạo tài khoản mới
+    </a>
+</div>
+
+<div class="admin-card p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width: 70px;">ID</th>
+                    <th>Tài khoản</th>
+                    <th>Họ và tên</th>
+                    <th>Trạng thái</th>
+                    <th style="width: 220px;" class="text-center">Phân quyền chức năng</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        bool laAdmin = string.Equals(item.TaiKhoan, "admin", StringComparison.OrdinalIgnoreCase);
+                        <tr>
+                            <td><strong>#@item.ID</strong></td>
+                            <td class="fw-bold text-dark">
+                                @item.TaiKhoan
+                                @if (laAdmin)
+                                {
+                                    <span class="badge bg-danger ms-1">Toàn quyền SuperAdmin</span>
+                                }
+                            </td>
+                            <td>@item.HoTen</td>
+                            <td>
+                                @if (item.TrangThai == 1)
+                                {
+                                    <span class="badge bg-success">Hoạt động</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Khóa</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (!laAdmin)
+                                {
+                                    <a href="@Url.Action("PhanQuyen", "Admin", new { id = item.ID })" class="btn btn-sm btn-outline-warning text-dark fw-bold">
+                                        <i class="fas fa-shield-alt me-1"></i> Phân quyền
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Cấp mọi quyền tự động</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

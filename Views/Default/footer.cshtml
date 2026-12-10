@@ -1,0 +1,86 @@
+﻿@{
+    string currentAction = "";
+    if (ViewContext.IsChildAction && ViewContext.ParentActionViewContext != null)
+    {
+        currentAction = (ViewContext.ParentActionViewContext.RouteData.Values["action"]?.ToString() ?? "").ToLower();
+    }
+    else
+    {
+        currentAction = (ViewContext.RouteData.Values["action"]?.ToString() ?? "").ToLower();
+    }
+
+    if (string.IsNullOrEmpty(currentAction))
+    {
+        currentAction = (HttpContext.Current.Request.RequestContext.RouteData.Values["action"]?.ToString() ?? "").ToLower();
+    }
+
+    bool isLoggedKH = Session["MaKH"] != null;
+    bool isAccActive = currentAction == "login" || currentAction == "taikhoan" || currentAction == "dangnhapkh" || currentAction == "dangky";
+}
+<style>
+    .footer-box.pages ul li a.active-footer-link {
+        color: #F28123 !important;
+        font-weight: 700 !important;
+    }
+    .footer-box.pages ul li a i {
+        margin-right: 6px;
+        font-size: 0.9em;
+    }
+    .footer-box.pages ul li a:hover {
+        color: #F28123 !important;
+    }
+</style>
+
+<div class="footer-area">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-3 col-md-6">
+                <div class="footer-box subscribe">
+                    <h2 class="widget-title">Đăng Ký Nhận Tin</h2>
+                    <p>Đăng ký email của bạn để nhận ngay các ưu đãi đặc biệt và cập nhật nông sản theo mùa mới nhất.</p>
+                    <form id="newsletter-form" onsubmit="event.preventDefault(); var email = document.getElementById('newsletter-email').value; if(email){ document.getElementById('newsletter-status').innerText = 'Cảm ơn bạn đã đăng ký!'; document.getElementById('newsletter-email').value=''; }">
+                        <input type="email" id="newsletter-email" placeholder="Nhập địa chỉ email của bạn" required>
+                        <button type="submit"><i class="fas fa-paper-plane"></i></button>
+                    </form>
+                    <div id="newsletter-status" style="color: #F28123; margin-top: 10px; font-weight: 500;"></div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="footer-box get-in-touch">
+                    <h2 class="widget-title">Thông Tin Liên Hệ</h2>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt"></i> Phường Bình Kiến, Tuy Hòa, Phú Yên / Đắk Lắk</li>
+                        <li><i class="fas fa-envelope"></i> nhathuytran071206@gmail.com</li>
+                        <li><i class="fas fa-phone"></i> +84 337 570 623</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="footer-box pages">
+                    <h2 class="widget-title">Liên Kết Nhanh</h2>
+                    <ul>
+                        <li><a href="@Url.Action("Index", "Default")" class="@(currentAction == "index" ? "active-footer-link" : "")"><i class="fas fa-home"></i>Trang Chủ</a></li>
+                        <li><a href="@Url.Action("shopNT", "Default")" class="@(currentAction == "shopnt" ? "active-footer-link" : "")"><i class="fas fa-store"></i>Cửa Hàng Trái Cây</a></li>
+                        <li><a href="@Url.Action("CTSP", "Default")" class="@(currentAction == "ctsp" || currentAction == "ctsp2" ? "active-footer-link" : "")"><i class="fas fa-seedling"></i>Chi Tiết Sản Phẩm</a></li>
+                        <li><a href="@Url.Action("CTDH", "Default")" class="@(currentAction == "ctdh" ? "active-footer-link" : "")"><i class="fas fa-shopping-basket"></i>Giỏ Hàng</a></li>
+                        <li><a href="@Url.Action("contact", "Default")" class="@(currentAction == "contact" ? "active-footer-link" : "")"><i class="fas fa-phone-alt"></i>Liên Hệ Hỗ Trợ</a></li>
+                        @if (isLoggedKH)
+                        {
+                            <li><a href="@Url.Action("TaiKhoan", "Default")" class="@(isAccActive ? "active-footer-link" : "")"><i class="fas fa-user-circle"></i>Quản Lý Tài Khoản</a></li>
+                        }
+                        else
+                        {
+                            <li><a href="@Url.Action("Login", "Default")" class="@(isAccActive ? "active-footer-link" : "")"><i class="fas fa-user"></i>Tài Khoản & Đăng Nhập</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="footer-box about-widget">
+                    <h2 class="widget-title">Về Fruitkha</h2>
+                    <p>Fruitkha mang sứ mệnh mang đến nguồn nông sản sạch, an toàn và tươi ngon trực tiếp từ các nông trại uy tín nhất tới bàn ăn gia đình bạn mỗi ngày.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

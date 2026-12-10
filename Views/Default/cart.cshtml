@@ -1,0 +1,394 @@
+﻿@model List<ltwebend.Models.GioHangItem>
+@{
+    var listGioHang = Model ?? new List<ltwebend.Models.GioHangItem>();
+    var khInfo = ViewBag.KhachHangInfo as ltwebend.Models.KHACHHANG;
+    string khTen = khInfo != null ? khInfo.HoTen : (Session["HoTenKH"] as string ?? "");
+    string khSdt = khInfo != null ? (khInfo.DienThoaiKH ?? "") : "";
+    string khDiaChi = khInfo != null ? (khInfo.DiaChiKH ?? "") : "";
+}
+<div class="cart-section mt-150 mb-150">
+    <div class="container">
+        @if (TempData["ThongBaoGioHang"] != null)
+        {
+            <div class="alert alert-success mb-4" style="border-radius: 8px;">
+                <i class="fas fa-check-circle mr-2"></i> @TempData["ThongBaoGioHang"]
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-lg-8 col-md-12">
+                <div class="cart-table-wrap">
+                    <table class="cart-table" id="cart-table">
+                        <thead class="cart-table-head">
+                            <tr class="table-head-row">
+                                <th class="product-remove">Xóa</th>
+                                <th class="product-image">Hình ảnh</th>
+                                <th class="product-name">Tên sản phẩm</th>
+                                <th class="product-price">Đơn giá</th>
+                                <th class="product-quantity">Số lượng</th>
+                                <th class="product-total">Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (listGioHang.Any())
+                            {
+                                foreach (var item in listGioHang)
+                                {
+                                    string imgSrc = ltwebend.Models.SANPHAM.ResolveImageUrl(item.AnhBia);
+                                    <tr class="table-body-row" data-id="@item.MaSP" data-price="@((long)item.DonGia)">
+                                        <td class="product-remove">
+                                            <a href="javascript:void(0);" class="remove-cart-item" data-id="@item.MaSP" title="Xóa món này">
+                                                <i class="far fa-window-close"></i>
+                                            </a>
+                                        </td>
+                                        <td class="product-image">
+                                            <img src="@imgSrc" alt="@item.TenSP" style="width: 55px; height: 55px; object-fit: cover; border-radius: 6px;" onerror="this.onerror=null;this.src='/Content/assets/img/products/product-img-1.jpg';">
+                                        </td>
+                                        <td class="product-name">
+                                            <a href="@Url.Action("CTSP", "Default", new { id = item.MaSP })">@item.TenSP</a>
+                                        </td>
+                                        <td class="product-price">@item.DonGia.ToString("N0") VND</td>
+                                        <td class="product-quantity">
+                                            <input type="number" class="cart-qty-input" value="@item.SoLuong" min="1" max="99">
+                                        </td>
+                                        <td class="product-total item-total-price">@item.ThanhTien.ToString("N0") VND</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr id="empty-cart-row">
+                                    <td colspan="6" class="text-center py-4 text-muted">
+                                        Giỏ hàng của bạn đang trống. Hãy chọn thêm trái cây tươi ngon tại Cửa hàng nhé!
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                    <a href="@Url.Action("shopNT", "Default")" class="boxed-btn"><i class="fas fa-arrow-left"></i> Tiếp tục mua hàng</a>
+                    @if (Session["MaKH"] != null)
+                    {
+                        <a href="@Url.Action("TaiKhoan", "Default", new { tab = "orders" })" class="boxed-btn black"><i class="fas fa-shopping-bag"></i> Xem đơn hàng đã đặt</a>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="total-section">
+                    <table class="total-table">
+                        <thead class="total-table-head">
+                            <tr class="table-total-row">
+                                <th>Chi tiết</th>
+                                <th>Số tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="total-data">
+                                <td><strong>Tạm tính: </strong></td>
+                                <td id="cart-subtotal">0 VND</td>
+                            </tr>
+                            <tr class="total-data">
+                                <td><strong>Phí giao hàng: </strong></td>
+                                <td id="cart-shipping">0 VND</td>
+                            </tr>
+                            <tr class="total-data" id="discount-row" style="display: none; color: #28a745;">
+                                <td><strong>Giảm giá: </strong></td>
+                                <td id="cart-discount">-0 VND</td>
+                            </tr>
+                            <tr class="total-data">
+                                <td><strong>Tổng cộng: </strong></td>
+                                <td id="cart-grandtotal" style="color: #F28123; font-weight: bold; font-size: 1.2em;">0 VND</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="cart-buttons">
+                        <a href="javascript:void(0);" id="btn-update-cart" class="boxed-btn">Cập nhật giỏ hàng</a>
+                        <a href="javascript:void(0);" id="btn-checkout" class="boxed-btn black">Thanh toán ngay</a>
+                    </div>
+                </div>
+
+                <div class="coupon-section">
+                    <h3>Mã giảm giá</h3>
+                    <div class="coupon-form-wrap">
+                        <form id="coupon-form" onsubmit="applyCoupon(event);">
+                            <p><input type="text" id="coupon-code" placeholder="Nhập mã (thử: GIAM10)"></p>
+                            <p><input type="submit" value="Áp dụng mã"></p>
+                        </form>
+                        <p id="coupon-status" style="margin-top: 10px; font-weight: bold;"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Đặt Hàng -->
+<div class="modal fade" id="checkoutModal" tabindex="-1" role="dialog" aria-labelledby="checkoutModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #F28123; color: #fff;">
+                <h5 class="modal-title font-weight-bold" id="checkoutModalLabel" style="color: #fff;"><i class="fas fa-shopping-bag mr-2"></i>Xác nhận thông tin giao hàng</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" onclick="closeCheckoutModal()" aria-label="Close" style="opacity: 1;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="orderForm" onsubmit="event.preventDefault(); submitOrder();">
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold">Họ và tên người nhận <span class="text-danger">*</span></label>
+                        <input type="text" id="orderHoTen" class="form-control" value="@khTen" placeholder="Nguyễn Văn A" required />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold">Số điện thoại <span class="text-danger">*</span></label>
+                        <input type="tel" id="orderDienThoai" class="form-control" value="@khSdt" placeholder="0901234567" required />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold">Địa chỉ nhận hàng <span class="text-danger">*</span></label>
+                        <textarea id="orderDiaChi" class="form-control" rows="2" placeholder="Số nhà, tên đường, phường/xã, quận/huyện..." required>@khDiaChi</textarea>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold">Ghi chú cho shipper</label>
+                        <input type="text" id="orderGhiChu" class="form-control" placeholder="Giao giờ hành chính, gọi trước khi đến..." />
+                    </div>
+                    <div class="p-3 bg-light rounded border mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>Tổng thanh toán:</span>
+                            <strong id="modalGrandTotal" class="text-danger" style="font-size: 18px;">0 VND</strong>
+                        </div>
+                    </div>
+                    <button type="submit" class="boxed-btn w-100 border-0" style="background:#F28123; color:#fff; border-radius:50px; padding:12px; font-weight:bold; cursor:pointer;">
+                        <i class="fas fa-check-circle mr-1"></i> Hoàn tất đặt hàng
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var discountPercent = 0;
+    var currentSubtotal = 0;
+    var currentGrandTotal = 0;
+
+    function formatVND(amount) {
+        return amount.toLocaleString('vi-VN') + ' VND';
+    }
+
+    function openCheckoutModal() {
+        if (window.jQuery && jQuery.fn && jQuery.fn.modal) {
+            jQuery('#checkoutModal').modal('show');
+        } else {
+            var el = document.getElementById('checkoutModal');
+            el.style.display = 'block';
+            el.classList.add('show');
+        }
+    }
+
+    function closeCheckoutModal() {
+        if (window.jQuery && jQuery.fn && jQuery.fn.modal) {
+            jQuery('#checkoutModal').modal('hide');
+        } else {
+            var el = document.getElementById('checkoutModal');
+            el.style.display = 'none';
+            el.classList.remove('show');
+        }
+    }
+
+    function syncCartToSession() {
+        var items = [];
+        document.querySelectorAll('#cart-table tbody tr.table-body-row').forEach(function(row) {
+            var id = parseInt(row.getAttribute('data-id')) || 1;
+            var price = parseInt(row.getAttribute('data-price')) || 0;
+            var qty = parseInt(row.querySelector('.cart-qty-input').value) || 1;
+            items.push({ Id: id, Quantity: qty, Price: price });
+        });
+        fetch('@Url.Action("CapNhatGioHangSession", "Default")', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ Items: items })
+        }).catch(function() {});
+    }
+
+    function calculateCart() {
+        var subtotal = 0;
+        var rows = document.querySelectorAll('#cart-table tbody tr.table-body-row');
+        
+        rows.forEach(function(row) {
+            var unitPrice = parseInt(row.getAttribute('data-price')) || 0;
+            var qtyInput = row.querySelector('.cart-qty-input');
+            var qty = parseInt(qtyInput.value) || 0;
+            if (qty < 1) {
+                qty = 1;
+                qtyInput.value = 1;
+            }
+            var rowTotal = unitPrice * qty;
+            row.querySelector('.item-total-price').textContent = formatVND(rowTotal);
+            subtotal += rowTotal;
+        });
+
+        currentSubtotal = subtotal;
+
+        var shipping = 0;
+        if (subtotal > 0 && subtotal < 200000) {
+            shipping = 30000;
+            document.getElementById('cart-shipping').textContent = formatVND(shipping);
+        } else if (subtotal >= 200000) {
+            shipping = 0;
+            document.getElementById('cart-shipping').textContent = '0 VND (Miễn phí)';
+        } else {
+            shipping = 0;
+            document.getElementById('cart-shipping').textContent = '0 VND';
+        }
+
+        var discountAmount = 0;
+        var discountRow = document.getElementById('discount-row');
+        if (discountPercent > 0 && subtotal > 0) {
+            discountAmount = Math.round(subtotal * (discountPercent / 100));
+            discountRow.style.display = '';
+            document.getElementById('cart-discount').textContent = '-' + formatVND(discountAmount);
+        } else {
+            discountRow.style.display = 'none';
+        }
+
+        var grandTotal = Math.max(0, subtotal + shipping - discountAmount);
+        currentGrandTotal = grandTotal;
+
+        document.getElementById('cart-subtotal').textContent = formatVND(subtotal);
+        document.getElementById('cart-grandtotal').textContent = formatVND(grandTotal);
+        var modalTotal = document.getElementById('modalGrandTotal');
+        if (modalTotal) modalTotal.textContent = formatVND(grandTotal);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        calculateCart();
+
+        document.querySelectorAll('.cart-qty-input').forEach(function(input) {
+            input.addEventListener('change', function() {
+                calculateCart();
+                syncCartToSession();
+            });
+            input.addEventListener('input', calculateCart);
+        });
+
+        document.querySelectorAll('.remove-cart-item').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var row = this.closest('tr');
+                var maSP = parseInt(row.getAttribute('data-id')) || 0;
+                var productName = row.querySelector('.product-name').textContent.trim();
+                row.remove();
+                calculateCart();
+
+                fetch('@Url.Action("XoaKhoiGio", "Default")', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ maSP: maSP })
+                }).catch(function() {});
+
+                if (typeof showToast === 'function') {
+                    showToast('Đã xóa ' + productName + ' khỏi giỏ hàng!', false);
+                }
+            });
+        });
+
+        var updateBtn = document.getElementById('btn-update-cart');
+        if (updateBtn) {
+            updateBtn.addEventListener('click', function() {
+                calculateCart();
+                syncCartToSession();
+                if (typeof showToast === 'function') {
+                    showToast('Giỏ hàng đã được cập nhật thành công!', true);
+                }
+            });
+        }
+
+        var checkoutBtn = document.getElementById('btn-checkout');
+        if (checkoutBtn) {
+            checkoutBtn.addEventListener('click', function() {
+                var rows = document.querySelectorAll('#cart-table tbody tr.table-body-row');
+                if (rows.length === 0) {
+                    alert('Giỏ hàng của bạn đang trống!');
+                    return;
+                }
+                openCheckoutModal();
+            });
+        }
+    });
+
+    function applyCoupon(e) {
+        e.preventDefault();
+        var code = document.getElementById('coupon-code').value.trim().toUpperCase();
+        var status = document.getElementById('coupon-status');
+
+        if (code === 'GIAM10' || code === 'FRUITKHA') {
+            discountPercent = 10;
+            status.style.color = '#28a745';
+            status.innerHTML = '<i class="fas fa-check-circle"></i> Đã áp dụng mã giảm giá 10%!';
+            calculateCart();
+            if (typeof showToast === 'function') {
+                showToast('Áp dụng mã giảm giá 10% thành công!', true);
+            }
+        } else if (code === '') {
+            status.style.color = '#dc3545';
+            status.innerText = 'Vui lòng nhập mã giảm giá!';
+        } else {
+            status.style.color = '#dc3545';
+            status.innerHTML = '<i class="fas fa-times-circle"></i> Mã giảm giá không đúng hoặc đã hết hạn!';
+        }
+    }
+
+    function submitOrder() {
+        var hoTen = document.getElementById('orderHoTen').value.trim();
+        var sdt = document.getElementById('orderDienThoai').value.trim();
+        var diaChi = document.getElementById('orderDiaChi').value.trim();
+        var ghiChu = document.getElementById('orderGhiChu').value.trim();
+
+        if (!hoTen || !sdt || !diaChi) {
+            alert('Vui lòng điền đầy đủ họ tên, số điện thoại và địa chỉ giao hàng!');
+            return;
+        }
+
+        var items = [];
+        document.querySelectorAll('#cart-table tbody tr.table-body-row').forEach(function(row) {
+            var id = parseInt(row.getAttribute('data-id')) || 1;
+            var price = parseInt(row.getAttribute('data-price')) || 0;
+            var qty = parseInt(row.querySelector('.cart-qty-input').value) || 1;
+            items.push({ Id: id, Quantity: qty, Price: price });
+        });
+
+        var payload = {
+            HoTen: hoTen,
+            DienThoai: sdt,
+            DiaChi: diaChi,
+            GhiChu: ghiChu,
+            TongTien: currentGrandTotal,
+            Items: items
+        };
+
+        fetch('@Url.Action("DatHang", "Default")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (data.success) {
+                closeCheckoutModal();
+                alert('🎉 ' + data.message);
+                if (data.isLoggedIn) {
+                    window.location.href = '@Url.Action("TaiKhoan", "Default", new { tab = "orders" })';
+                } else {
+                    window.location.href = '@Url.Action("Index", "Default")';
+                }
+            } else {
+                alert('Có lỗi: ' + data.message);
+            }
+        })
+        .catch(function(err) {
+            alert('Lỗi gửi đơn hàng: ' + err);
+        });
+    }
+</script>

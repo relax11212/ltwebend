@@ -1,0 +1,80 @@
+﻿@model IEnumerable<ltwebend.Models.DONDATHANG>
+@{
+    ViewBag.Title = "Quản Lý Đơn Đặt Hàng";
+    Layout = "~/Views/_AdminLayout.cshtml";
+}
+
+<div class="admin-card p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width: 100px;">Số ĐH</th>
+                    <th>Khách hàng</th>
+                    <th>Ngày đặt</th>
+                    <th>Tổng tiền</th>
+                    <th>Thanh toán</th>
+                    <th>Giao hàng</th>
+                    <th style="width: 140px;" class="text-center">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><strong>#@item.SoDH</strong></td>
+                            <td>
+                                @if (item.KHACHHANG != null)
+                                {
+                                    <div class="fw-bold">@item.KHACHHANG.HoTen</div>
+                                    <small class="text-muted"><i class="fas fa-phone-alt me-1"></i>@item.KHACHHANG.DienThoaiKH</small>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Khách vãng lai</span>
+                                }
+                            </td>
+                            <td>@(item.NgayDat.HasValue ? item.NgayDat.Value.ToString("dd/MM/yyyy HH:mm") : "")</td>
+                            <td class="text-danger fw-bold fs-6">
+                                @(item.TongTien.HasValue ? item.TongTien.Value.ToString("N0") : "0") VND
+                            </td>
+                            <td>
+                                @if (item.DaThanhToan == true)
+                                {
+                                    <span class="badge bg-success"><i class="fas fa-check me-1"></i>Đã thanh toán</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>Chưa thanh toán</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.TinhTrangGiaoHang == true)
+                                {
+                                    <span class="badge bg-primary"><i class="fas fa-truck me-1"></i>Đã giao hàng</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary"><i class="fas fa-box me-1"></i>Chờ giao</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <a href="@Url.Action("ChiTietDonHang", "Admin", new { id = item.SoDH })" class="btn btn-sm btn-outline-info">
+                                    <i class="fas fa-eye me-1"></i> Chi tiết
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">Chưa có đơn đặt hàng nào trong hệ thống.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

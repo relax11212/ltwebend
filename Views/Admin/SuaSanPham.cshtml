@@ -1,0 +1,156 @@
+﻿@model ltwebend.Models.SANPHAM
+@{
+    ViewBag.Title = "Chỉnh Sửa Sản Phẩm: " + Model.TenSP;
+    Layout = "~/Views/_AdminLayout.cshtml";
+    var availableImages = ViewBag.AvailableImages as List<string> ?? new List<string>();
+    string currentImgUrl = ltwebend.Models.SANPHAM.ResolveImageUrl(Model.AnhBia);
+}
+
+<div class="admin-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="fw-bold mb-0 text-primary"><i class="fas fa-edit me-2"></i>Cập nhật thông tin sản phẩm #@Model.MaSP</h5>
+        <a href="@Url.Action("DanhSachSanPham", "Admin")" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left me-1"></i> Quay lại danh sách
+        </a>
+    </div>
+
+    @using (Html.BeginForm("SuaSanPham", "Admin", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.MaSP)
+
+        <div class="row g-3">
+            <div class="col-md-8">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tên sản phẩm trái cây <span class="text-danger">*</span></label>
+                    @Html.TextBoxFor(m => m.TenSP, new { @class = "form-control", required = "required" })
+                    @Html.ValidationMessageFor(m => m.TenSP, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Danh mục phân loại</label>
+                        @Html.DropDownList("MaDM", null, "-- Chọn danh mục --", new { @class = "form-control form-select" })
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label fw-bold">Giá bán (VND) <span class="text-danger">*</span></label>
+                        @Html.TextBoxFor(m => m.GiaBan, new { @class = "form-control", type = "number", required = "required" })
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label fw-bold">Đơn vị tính</label>
+                        @Html.TextBoxFor(m => m.DonViTinh, new { @class = "form-control" })
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Mô tả ngắn gọn</label>
+                    @Html.TextAreaFor(m => m.MoTa, new { @class = "form-control", rows = 3 })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Mô tả chi tiết</label>
+                    @Html.TextAreaFor(m => m.MoTaChiTiet, new { @class = "form-control", rows = 5 })
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="mb-3 p-3 border rounded bg-light">
+                    <label class="form-label fw-bold d-block">Hình ảnh hiện tại</label>
+                    <div class="mb-3 text-center border rounded p-2 bg-white">
+                        <img id="imgPreview" src="@currentImgUrl" 
+                             alt="@Model.TenSP" 
+                             style="width: 100%; max-height: 180px; object-fit: contain;" 
+                             onerror="this.onerror=null;this.src='/Content/assets/img/products/product-img-1.jpg';" />
+                    </div>
+
+                    <label class="form-label fw-bold small">Cách 1: Tải ảnh mới từ máy tính</label>
+                    <input type="file" name="fileAnh" id="fileAnhInput" class="form-control mb-2" accept="image/*" onchange="handleFileSelect(this);" />
+
+                    <label class="form-label fw-bold small mt-2">Cách 2: Tên file ảnh / URL</label>
+                    @Html.TextBoxFor(m => m.AnhBia, new { @class = "form-control mb-2", id = "anhBiaInput", oninput = "updatePreviewFromText(this.value);" })
+
+                    @if (availableImages.Any())
+                    {
+                        <div class="small text-muted mb-1">Click chọn nhanh ảnh trong kho:</div>
+                        <div class="d-flex flex-wrap" style="gap: 6px; max-height: 120px; overflow-y: auto;">
+                            @foreach (var imgName in availableImages)
+                            {
+                                <img src="/Content/assets/img/products/@imgName" 
+                                     title="@imgName" 
+                                     onclick="selectExistingImage('@imgName')" 
+                                     style="width: 44px; height: 44px; object-fit: cover; cursor: pointer; border: 2px solid #ddd; border-radius: 4px;" />
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Số lượng tồn kho</label>
+                    @Html.TextBoxFor(m => m.SoLuongTon, new { @class = "form-control", type = "number" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Xuất xứ / Nguồn gốc</label>
+                    @Html.TextBoxFor(m => m.XuatXu, new { @class = "form-control" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tiêu chuẩn canh tác</label>
+                    @Html.TextBoxFor(m => m.TieuChuan, new { @class = "form-control" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Cách bảo quản</label>
+                    @Html.TextBoxFor(m => m.BaoQuan, new { @class = "form-control" })
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="NoiBatCheck" name="NoiBat" value="1" @(Model.NoiBat == 1 ? "checked" : "")>
+                        <label class="form-check-label fw-bold" for="NoiBatCheck">Sản phẩm nổi bật</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="TrangThaiCheck" name="TrangThai" value="1" @(Model.TrangThai == 1 ? "checked" : "")>
+                        <label class="form-check-label fw-bold" for="TrangThaiCheck">Đang mở bán</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 mt-4 pt-3 border-top text-end">
+                <button type="submit" class="btn btn-primary px-4 fw-bold">
+                    <i class="fas fa-save me-1"></i> Cập nhật thay đổi
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    function handleFileSelect(input) {
+        if (input.files && input.files[0]) {
+            var file = input.files[0];
+            document.getElementById('anhBiaInput').value = file.name;
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('imgPreview').src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function selectExistingImage(fileName) {
+        document.getElementById('fileAnhInput').value = '';
+        document.getElementById('anhBiaInput').value = fileName;
+        document.getElementById('imgPreview').src = '/Content/assets/img/products/' + fileName;
+    }
+
+    function updatePreviewFromText(val) {
+        val = (val || '').trim();
+        if (!val) return;
+        if (val.indexOf('http://') === 0 || val.indexOf('https://') === 0 || val.indexOf('/') === 0) {
+            document.getElementById('imgPreview').src = val;
+        } else {
+            document.getElementById('imgPreview').src = '/Content/assets/img/products/' + val;
+        }
+    }
+</script>

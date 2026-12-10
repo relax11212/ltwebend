@@ -1,0 +1,59 @@
+﻿@model ltwebend.Models.SANPHAM
+@{
+    var item = Model ?? new ltwebend.Models.SANPHAM { MaSP = 1, TenSP = "Dâu Tây Đà Lạt", GiaBan = 85000, DonViTinh = "1 Kg", AnhBia = "product-img-1.jpg" };
+    string imageSrc = ltwebend.Models.SANPHAM.ResolveImageUrl(item.AnhBia);
+    string tenDM = item.DANHMUC != null ? item.DANHMUC.TenDanhMuc : "Trái cây tươi";
+}
+<div class="single-product mt-150 mb-150">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-5">
+                <div class="single-product-img">
+                    <img src="@imageSrc" 
+                         alt="@item.TenSP" 
+                         style="width: 100%; max-height: 420px; object-fit: cover; border-radius: 8px;"
+                         onerror="this.onerror=null;this.src='/Content/assets/img/products/product-img-1.jpg';">
+                </div>
+            </div>
+            <div class="col-md-7">
+                <div class="single-product-content">
+                    <h3>@item.TenSP</h3>
+                    <p class="single-product-pricing"><span>@(string.IsNullOrEmpty(item.DonViTinh) ? "1 Kg" : item.DonViTinh)</span> @(item.GiaBan.HasValue ? item.GiaBan.Value.ToString("N0") : "0") VND</p>
+                    <p>@item.MoTa</p>
+                    @if (!string.IsNullOrEmpty(item.MoTaChiTiet))
+                    {
+                        <p>@item.MoTaChiTiet</p>
+                    }
+                    
+                    <div style="background: #fdfaf6; border-left: 4px solid #F28123; padding: 14px 18px; margin: 20px 0; border-radius: 4px;">
+                        <ul style="list-style: none; padding: 0; margin: 0; font-size: 14px; color: #555; line-height: 2;">
+                            <li><i class="fas fa-map-marker-alt" style="color: #F28123; width: 22px;"></i> <strong>Xuất xứ:</strong> @(string.IsNullOrEmpty(item.XuatXu) ? "Việt Nam" : item.XuatXu)</li>
+                            <li><i class="fas fa-check-circle" style="color: #28a745; width: 22px;"></i> <strong>Tiêu chuẩn:</strong> @(string.IsNullOrEmpty(item.TieuChuan) ? "VietGAP, 100% Tự nhiên" : item.TieuChuan)</li>
+                            <li><i class="fas fa-snowflake" style="color: #17a2b8; width: 22px;"></i> <strong>Bảo quản:</strong> @(string.IsNullOrEmpty(item.BaoQuan) ? "Bảo quản ngăn mát 3 - 6°C" : item.BaoQuan)</li>
+                            <li><i class="fas fa-boxes" style="color: #6f42c1; width: 22px;"></i> <strong>Số lượng sẵn có:</strong> @(item.SoLuongTon ?? 100) @(item.DonViTinh ?? "Kg")</li>
+                            <li><i class="fas fa-star" style="color: #ffc107; width: 22px;"></i> <strong>Đánh giá:</strong> @(item.DanhGia ?? 5.0)/5 (@(item.SoLuotDanhGia ?? 1) lượt nhận xét từ khách hàng)</li>
+                        </ul>
+                    </div>
+
+                    <div class="single-product-form">
+                        <form action="@Url.Action("ThemGioHang", "Default")" method="get">
+                            <input type="hidden" name="maSP" value="@item.MaSP" />
+                            <input type="number" name="soLuong" id="detail-product-qty" value="1" min="1" max="99" style="width: 80px; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-right: 15px;">
+                            <button type="submit" class="cart-btn border-0" style="background: #F28123; color: #fff; padding: 11px 24px; border-radius: 50px; font-weight: 700; cursor: pointer;">
+                                <i class="fas fa-shopping-cart"></i> Thêm vào giỏ hàng
+                            </button>
+                        </form>
+                        <p style="margin-top: 15px;"><strong>Danh Mục: </strong><a href="@Url.Action("shopNT", "Default", new { maDM = item.MaDM })">@tenDM</a></p>
+                    </div>
+
+                    <h4>Chia sẻ sản phẩm:</h4>
+                    <ul class="product-share">
+                        <li><a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" title="Facebook"><i class="fab fa-facebook-f"></i></a></li>
+                        <li><a href="https://twitter.com" target="_blank" rel="noopener noreferrer" title="Twitter"><i class="fab fa-twitter"></i></a></li>
+                        <li><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" title="LinkedIn"><i class="fab fa-linkedin"></i></a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

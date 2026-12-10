@@ -1,0 +1,34 @@
+﻿@model ltwebend.Models.SANPHAM
+@{
+    string tenSP = Model != null ? Model.TenSP : "Chi tiết sản phẩm";
+    int maSP = Model != null ? Model.MaSP : 1;
+    ViewBag.Title = tenSP;
+    Layout = "~/Views/_LayoutPage.cshtml";
+}
+<!--PreLoader-->
+@Html.Action("PreLoaderCT", "Default")  
+<!--PreLoader Ends-->
+<!-- header -->
+@Html.Action("header", "Default")
+<!-- end header -->
+<!-- search area -->
+@Html.Action("search", "Default")
+<!-- end search arewa -->
+<!-- breadcrumb-section -->
+@Html.Action("breadcrumbCT", "Default", new { pageTitle = tenSP })
+<!-- end breadcrumb section -->
+<!-- single product (Truyền trực tiếp Model không cần query lại DB lần 2) -->
+@Html.Partial("productsCTSP", Model)
+<!-- end single product -->
+<!-- more products -->
+@Html.Action("moreproductsCTSP", "Default", new { currentId = maSP })
+<!-- end more products -->
+<!-- logo carousel -->
+@Html.Action("logo", "Default")
+<!-- end logo carousel -->
+<!-- footer -->
+@Html.Action("footer", "Default")
+<!-- end footer -->
+<!-- copyright -->
+@Html.Action("coopyright", "Default")
+<!-- end copyright -->

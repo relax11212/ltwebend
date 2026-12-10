@@ -1,0 +1,106 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Fruitkha - Cửa hàng trực tuyến chuyên cung cấp hoa quả, trái cây tươi sạch, hữu cơ với tiêu chuẩn chất lượng cao và giao hàng tận nơi.">
+    <meta name="keywords" content="trái cây tươi, hoa quả hữu cơ, fruitkha, dâu tây, nho, cam, táo">
+
+    <!-- title -->
+    <title>@(ViewBag.Title != null ? ViewBag.Title + " - Fruitkha Trái Cây Tươi Sạch" : "Fruitkha - Cửa hàng trái cây tươi sạch")</title>
+
+    <!-- favicon -->
+    <link rel="shortcut icon" type="image/png" href="~/Content/assets/img/favicon.png">
+
+    <!-- google font preconnect for faster load -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;700&display=swap&subset=vietnamese" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap&subset=vietnamese" rel="stylesheet">
+
+    <!-- fontawesome -->
+    <link rel="stylesheet" href="~/Content/assets/css/all.min.css">
+    <!-- bootstrap -->
+    <link rel="stylesheet" href="~/Content/assets/bootstrap/css/bootstrap.min.css">
+    <!-- owl carousel --> 
+    <link rel="stylesheet" href="~/Content/assets/css/owl.carousel.css">
+    <!-- magnific popup -->
+    <link rel="stylesheet" href="~/Content/assets/css/magnific-popup.css">
+    <!-- animate css -->
+    <link rel="stylesheet" href="~/Content/assets/css/animate.css">
+    <!-- mean menu css -->
+    <link rel="stylesheet" href="~/Content/assets/css/meanmenu.min.css">
+    <!-- main style -->
+    <link rel="stylesheet" href="~/Content/assets/css/main.css">
+    <!-- responsive -->
+    <link rel="stylesheet" href="~/Content/assets/css/responsive.css">
+
+    <style>
+        /* Tối ưu hiệu ứng thông báo và trải nghiệm người dùng */
+        .toast-notify {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #F28123;
+            color: #fff;
+            padding: 14px 24px;
+            border-radius: 6px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            font-size: 15px;
+            font-weight: 600;
+            z-index: 99999;
+            display: none;
+            transition: all 0.3s ease;
+        }
+        .toast-notify.toast-success {
+            background: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div id="toast-notify" class="toast-notify"></div>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <!-- jquery -->
+    <script src="~/Content/assets/js/jquery-1.11.3.min.js"></script>
+    <!-- bootstrap -->
+    <script src="~/Content/assets/bootstrap/js/bootstrap.min.js"></script>
+    <!-- count down -->
+    <script src="~/Content/assets/js/jquery.countdown.js"></script>
+    <!-- isotope -->
+    <script src="~/Content/assets/js/jquery.isotope-3.0.6.min.js"></script>
+    <!-- waypoints -->
+    <script src="~/Content/assets/js/waypoints.js"></script>
+    <!-- owl carousel -->
+    <script src="~/Content/assets/js/owl.carousel.min.js"></script>
+    <!-- magnific popup -->
+    <script src="~/Content/assets/js/jquery.magnific-popup.min.js"></script>
+    <!-- mean menu -->
+    <script src="~/Content/assets/js/jquery.meanmenu.min.js"></script>
+    <!-- sticker js -->
+    <script src="~/Content/assets/js/sticker.js"></script>
+    <!-- main js -->
+    <script src="~/Content/assets/js/main.js"></script>
+
+    <script>
+        function showToast(message, isSuccess) {
+            var $toast = $('#toast-notify');
+            $toast.text(message);
+            if (isSuccess) {
+                $toast.addClass('toast-success');
+            } else {
+                $toast.removeClass('toast-success');
+            }
+            $toast.fadeIn(300);
+            setTimeout(function() {
+                $toast.fadeOut(400);
+            }, 3000);
+        }
+    </script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

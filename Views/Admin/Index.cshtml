@@ -1,0 +1,86 @@
+﻿@{
+    ViewBag.Title = "Bảng Điều Khiển Quản Trị";
+    Layout = "~/Views/_AdminLayout.cshtml";
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+            <div>
+                <p class="text-muted mb-1 text-uppercase small">Sản phẩm</p>
+                <h3 class="mb-0 fw-bold">@ViewBag.SoSanPham</h3>
+            </div>
+            <div class="stat-icon"><i class="fas fa-apple-alt"></i></div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card d-flex align-items-center justify-content-between" style="border-left-color: #2ecc71;">
+            <div>
+                <p class="text-muted mb-1 text-uppercase small">Danh mục</p>
+                <h3 class="mb-0 fw-bold">@ViewBag.SoDanhMuc</h3>
+            </div>
+            <div class="stat-icon" style="color: #2ecc71;"><i class="fas fa-th-list"></i></div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card d-flex align-items-center justify-content-between" style="border-left-color: #3498db;">
+            <div>
+                <p class="text-muted mb-1 text-uppercase small">Khách hàng</p>
+                <h3 class="mb-0 fw-bold">@ViewBag.SoKhachHang</h3>
+            </div>
+            <div class="stat-icon" style="color: #3498db;"><i class="fas fa-users"></i></div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card d-flex align-items-center justify-content-between" style="border-left-color: #e74c3c;">
+            <div>
+                <p class="text-muted mb-1 text-uppercase small">Đơn đặt hàng</p>
+                <h3 class="mb-0 fw-bold">@ViewBag.SoDonHang</h3>
+            </div>
+            <div class="stat-icon" style="color: #e74c3c;"><i class="fas fa-shopping-cart"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="admin-card">
+            <h5 class="fw-bold mb-3"><i class="fas fa-rocket me-2 text-warning"></i>Truy cập nhanh chức năng</h5>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <a href="@Url.Action("ThemSanPham", "Admin")" class="btn btn-outline-primary w-100 p-3 text-start">
+                        <i class="fas fa-plus-circle fa-2x mb-2 d-block"></i>
+                        <strong>Thêm sản phẩm mới</strong>
+                        <div class="small text-muted">Cập nhật trái cây mới</div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="@Url.Action("DanhSachDonHang", "Admin")" class="btn btn-outline-success w-100 p-3 text-start">
+                        <i class="fas fa-receipt fa-2x mb-2 d-block"></i>
+                        <strong>Quản lý đơn hàng</strong>
+                        <div class="small text-muted">Duyệt và giao đơn</div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="@Url.Action("DanhSachLienHe", "Admin")" class="btn btn-outline-info w-100 p-3 text-start">
+                        <i class="fas fa-comments fa-2x mb-2 d-block"></i>
+                        <strong>Hộp thư liên hệ</strong>
+                        <div class="small text-muted">@ViewBag.SoLienHe thư cần phản hồi</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="admin-card">
+            <h5 class="fw-bold mb-3"><i class="fas fa-shield-alt me-2 text-primary"></i>Thông tin hệ thống</h5>
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Tài khoản quản trị:</span>
+                    <strong>@ViewBag.SoTaiKhoan tài khoản</strong>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>

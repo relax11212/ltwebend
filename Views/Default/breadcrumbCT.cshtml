@@ -1,0 +1,53 @@
+﻿@{
+    string action = (ViewContext.RouteData.Values["action"]?.ToString() ?? "").ToLower();
+    if (ViewContext.IsChildAction && ViewContext.ParentActionViewContext != null)
+    {
+        action = (ViewContext.ParentActionViewContext.RouteData.Values["action"]?.ToString() ?? "").ToLower();
+    }
+    string customTitle = ViewBag.BreadcrumbPageTitle as string;
+    string subtitle = "Cửa hàng trái cây trực tuyến";
+    string title = "Trái Cây Tươi Ngon";
+
+    if (action == "contact")
+    {
+        subtitle = "Hỗ trợ tận tình 24/7";
+        title = "Liên Hệ Với Chúng Tôi";
+    }
+    else if (action == "shopnt")
+    {
+        subtitle = "Tươi Ngon & Hữu Cơ";
+        title = "Cửa Hàng Trái Cây";
+    }
+    else if (action == "ctsp" || action == "ctsp2")
+    {
+        subtitle = "Thông tin chi tiết nông sản";
+        title = !string.IsNullOrEmpty(customTitle) ? customTitle : "Chi Tiết Sản Phẩm";
+    }
+    else if (action == "ctdh")
+    {
+        subtitle = "Kiểm tra đơn hàng của bạn";
+        title = "Giỏ Hàng Của Bạn";
+    }
+    else if (action == "login" || action == "dangnhapkh" || action == "dangky")
+    {
+        subtitle = "Khách hàng thân thiết";
+        title = "Tài Khoản & Đăng Nhập";
+    }
+    else if (action == "taikhoan")
+    {
+        subtitle = "Khu vực dành riêng cho khách hàng";
+        title = !string.IsNullOrEmpty(customTitle) ? customTitle : "Quản Lý Tài Khoản";
+    }
+}
+<div class="breadcrumb-section breadcrumb-bg">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 offset-lg-2 text-center">
+                <div class="breadcrumb-text">
+                    <p>@subtitle</p>
+                    <h1>@title</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

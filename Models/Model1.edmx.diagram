@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="a18293cc2767455e9c5634ba3888dc09" Name="Diagram1" ZoomLevel="60">
+        <EntityTypeShape EntityType="FruitkhaDBModel.DANHMUC" Width="1.5" PointX="0.75" PointY="1.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="FruitkhaDBModel.SANPHAM" Width="1.5" PointX="3.5" PointY="0.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="FruitkhaDBModel.CTDONHANG" Width="1.5" PointX="6.25" PointY="0.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="FruitkhaDBModel.DONDATHANG" Width="1.5" PointX="3" PointY="5.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="FruitkhaDBModel.KHACHHANG" Width="1.5" PointX="0.75" PointY="5.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="FruitkhaDBModel.ACCOUNT" Width="1.5" PointX="7.125" PointY="3.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="FruitkhaDBModel.ChucNangQuyen" Width="1.5" PointX="12.75" PointY="3.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="FruitkhaDBModel.PhanQuyenTaiKhoan" Width="1.5" PointX="9.625" PointY="3.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="FruitkhaDBModel.LienHe" Width="1.5" PointX="9.625" PointY="0.625" IsExpanded="true" />
+        <AssociationConnector Association="FruitkhaDBModel.FK_SANPHAM_DANHMUC" ManuallyRouted="false" />
+        <AssociationConnector Association="FruitkhaDBModel.FK_CTDONHANG_SANPHAM" ManuallyRouted="false" />
+        <AssociationConnector Association="FruitkhaDBModel.FK_CTDONHANG_DONDATHANG" ManuallyRouted="false" />
+        <AssociationConnector Association="FruitkhaDBModel.FK_DONDATHANG_KHACHHANG" ManuallyRouted="false" />
+        <AssociationConnector Association="FruitkhaDBModel.FK_PhanQuyen_Account" ManuallyRouted="false" />
+        <AssociationConnector Association="FruitkhaDBModel.FK_PhanQuyen_ChucNang" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

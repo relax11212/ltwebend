@@ -1,0 +1,127 @@
+﻿@{
+    // Lấy action thực tế của trang cha (Parent Request)
+    string currentAction = "";
+    if (ViewContext.IsChildAction && ViewContext.ParentActionViewContext != null)
+    {
+        currentAction = (ViewContext.ParentActionViewContext.RouteData.Values["action"]?.ToString() ?? "").ToLower();
+    }
+    else
+    {
+        currentAction = (ViewContext.RouteData.Values["action"]?.ToString() ?? "").ToLower();
+    }
+
+    if (string.IsNullOrEmpty(currentAction))
+    {
+        currentAction = (HttpContext.Current.Request.RequestContext.RouteData.Values["action"]?.ToString() ?? "").ToLower();
+    }
+
+    string khTen = Session["HoTenKH"] as string;
+    string adminTen = Session["Admin"] as string;
+    bool isAccountPage = currentAction == "login" || currentAction == "taikhoan" || currentAction == "dangnhapkh" || currentAction == "dangky";
+}
+<style>
+    /* Đảm bảo mục đang chọn luôn giữ màu cam #F28123 */
+    nav.main-menu ul li.current-list-item > a,
+    nav.main-menu ul li.active-menu > a {
+        color: #F28123 !important;
+        font-weight: 700;
+    }
+    nav.main-menu ul ul.sub-menu li.active-sub > a {
+        color: #F28123 !important;
+        font-weight: 700;
+    }
+    nav.main-menu ul li a i {
+        margin-right: 6px;
+        font-size: 0.95em;
+    }
+    .header-icons a.active-cart {
+        color: #F28123 !important;
+    }
+</style>
+
+<div class="top-header-area" id="sticker">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 col-sm-12 text-center">
+                <div class="main-menu-wrap">
+                    <!-- logo -->
+                    <div class="site-logo">
+                        <a href="@Url.Action("Index", "Default")">
+                            <img src="~/Content/assets/img/logo.png" alt="Fruitkha - Trái Cây Tươi">
+                        </a>
+                    </div>
+                    <!-- logo end -->
+
+                    <!-- menu start -->
+                    <nav class="main-menu">
+                        <ul>
+                            <li class="@(currentAction == "index" ? "current-list-item active-menu" : "")">
+                                <a href="@Url.Action("Index", "Default")"><i class="fas fa-home"></i>Trang chủ</a>
+                            </li>
+
+                            <li class="@(currentAction == "shopnt" || currentAction == "ctsp" || currentAction == "ctsp2" ? "current-list-item active-menu" : "")">
+                                <a href="@Url.Action("shopNT", "Default")"><i class="fas fa-store"></i>Cửa hàng</a>
+                                <ul class="sub-menu">
+                                    <li class="@(currentAction == "shopnt" ? "active-sub" : "")">
+                                        <a href="@Url.Action("shopNT", "Default")"><i class="fas fa-apple-alt"></i>Tất cả sản phẩm</a>
+                                    </li>
+                                    <li class="@(currentAction == "ctsp" ? "active-sub" : "")">
+                                        <a href="@Url.Action("CTSP", "Default", new { id = 1 })"><i class="fas fa-seedling"></i>Chi tiết Dâu Tây</a>
+                                    </li>
+                                    <li class="@(currentAction == "ctsp2" ? "active-sub" : "")">
+                                        <a href="@Url.Action("CTSP2", "Default")"><i class="fas fa-lemon"></i>Chi tiết Táo Xanh</a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li class="@(currentAction == "contact" ? "current-list-item active-menu" : "")">
+                                <a href="@Url.Action("contact", "Default")"><i class="fas fa-phone"></i>Liên hệ</a>
+                            </li>
+                            
+                            <!-- Tài khoản Khách hàng -->
+                            @if (!string.IsNullOrEmpty(khTen))
+                            {
+                                <li class="@(isAccountPage ? "current-list-item active-menu" : "")">
+                                    <a href="@Url.Action("TaiKhoan", "Default")" style="color: #F28123;"><i class="fas fa-user-circle"></i>@khTen</a>
+                                    <ul class="sub-menu">
+                                        <li><a href="@Url.Action("TaiKhoan", "Default", new { tab = "profile" })"><i class="fas fa-id-card"></i>Hồ sơ cá nhân</a></li>
+                                        <li><a href="@Url.Action("TaiKhoan", "Default", new { tab = "orders" })"><i class="fas fa-shopping-bag"></i>Đơn hàng của tôi</a></li>
+                                        <li><a href="@Url.Action("TaiKhoan", "Default", new { tab = "password" })"><i class="fas fa-key"></i>Đổi mật khẩu</a></li>
+                                        <li><a href="@Url.Action("DangXuatKH", "Default")"><i class="fas fa-sign-out-alt"></i>Đăng xuất</a></li>
+                                    </ul>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="@(isAccountPage ? "current-list-item active-menu" : "")">
+                                    <a href="@Url.Action("Login", "Default")"><i class="fas fa-user"></i>Tài khoản</a>
+                                    <ul class="sub-menu">
+                                        <li><a href="@Url.Action("Login", "Default", new { tab = "login" })"><i class="fas fa-sign-in-alt"></i>Đăng nhập</a></li>
+                                        <li><a href="@Url.Action("Login", "Default", new { tab = "register" })"><i class="fas fa-user-plus"></i>Đăng ký mới</a></li>
+                                    </ul>
+                                </li>
+                            }
+
+                            <!-- Cổng quản trị Admin -->
+                            <li>
+                                <a href="@Url.Action("Index", "Admin")" style="color: #F28123;" title="Khu vực quản trị Admin">
+                                    <i class="fas fa-user-shield"></i>Admin
+                                </a>
+                            </li>
+
+                            <li>
+                                <div class="header-icons">
+                                    <a class="shopping-cart @(currentAction == "ctdh" ? "active-cart" : "")" href="@Url.Action("CTDH", "Default")" title="Giỏ hàng"><i class="fas fa-shopping-cart" style="margin-right: 0;"></i></a>
+                                    <a class="mobile-hide search-bar-icon" href="#" title="Tìm kiếm"><i class="fas fa-search" style="margin-right: 0;"></i></a>
+                                </div>
+                            </li>
+                        </ul>
+                    </nav>
+                    <a class="mobile-show search-bar-icon" href="#" title="Tìm kiếm"><i class="fas fa-search"></i></a>
+                    <div class="mobile-menu"></div>
+                    <!-- menu end -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

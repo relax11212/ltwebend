@@ -1,0 +1,252 @@
+﻿@model ltwebend.Models.KHACHHANG
+@{
+    ViewBag.Title = "Đăng Nhập & Đăng Ký";
+    Layout = "~/Views/_LayoutPage.cshtml";
+    string activeTab = (ViewBag.ActiveTab as string ?? Request.QueryString["tab"] ?? "login").ToLower();
+}
+
+<!--PreLoader-->
+@Html.Action("PreLoaderCT", "Default")
+<!--PreLoader Ends-->
+
+<!-- header -->
+@Html.Action("header", "Default")
+<!-- end header -->
+
+<!-- search area -->
+@Html.Action("search", "Default")
+<!-- end search area -->
+
+<!-- breadcrumb-section -->
+@Html.Action("breadcrumbCT", "Default")
+<!-- end breadcrumb section -->
+
+<style>
+    .auth-wrapper {
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 10px 35px rgba(0,0,0,0.08);
+        padding: 35px;
+        border: 1px solid #f0f0f0;
+    }
+    .auth-tabs {
+        display: flex;
+        background: #f5f7f9;
+        border-radius: 50px;
+        padding: 5px;
+        margin-bottom: 30px;
+    }
+    .auth-tab-btn {
+        flex: 1;
+        text-align: center;
+        padding: 12px 18px;
+        border-radius: 50px;
+        border: none;
+        background: transparent;
+        font-weight: 700;
+        font-size: 15px;
+        color: #555;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        outline: none !important;
+    }
+    .auth-tab-btn.active {
+        background: #F28123;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(242, 129, 35, 0.35);
+    }
+    .auth-pane {
+        display: none;
+    }
+    .auth-pane.active {
+        display: block;
+    }
+    .auth-input {
+        height: 46px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        padding: 10px 15px;
+        width: 100%;
+    }
+    .auth-input:focus {
+        border-color: #F28123;
+        box-shadow: 0 0 0 3px rgba(242, 129, 35, 0.15);
+        outline: none;
+    }
+    .demo-account-box {
+        background: #fff9f3;
+        border: 1px dashed #F28123;
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-top: 22px;
+        font-size: 13.5px;
+    }
+    .demo-btn {
+        background: #fff;
+        border: 1px solid #F28123;
+        color: #F28123;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .demo-btn:hover {
+        background: #F28123;
+        color: #fff;
+    }
+</style>
+
+<!-- auth section -->
+<div class="container mt-150 mb-150">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="auth-wrapper">
+                <!-- Thanh chuyển Tab Đăng Nhập / Đăng Ký -->
+                <div class="auth-tabs">
+                    <button type="button" id="btn-tab-login" class="auth-tab-btn @(activeTab == "login" ? "active" : "")" onclick="switchAuthTab('login')">
+                        <i class="fas fa-sign-in-alt"></i> Đăng Nhập Khách Hàng
+                    </button>
+                    <button type="button" id="btn-tab-register" class="auth-tab-btn @(activeTab == "register" ? "active" : "")" onclick="switchAuthTab('register')">
+                        <i class="fas fa-user-plus"></i> Đăng Ký Tài Khoản
+                    </button>
+                </div>
+
+                <!-- KHUNG ĐĂNG NHẬP -->
+                <div id="pane-login" class="auth-pane @(activeTab == "login" ? "active" : "")">
+                    @if (ViewBag.ErrDangNhap != null)
+                    {
+                        <div class="alert alert-danger py-2 mb-3">
+                            <i class="fas fa-exclamation-circle"></i> @ViewBag.ErrDangNhap
+                        </div>
+                    }
+
+                    @using (Html.BeginForm("DangNhapKH", "Default", FormMethod.Post, new { id = "customerLoginForm" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold mb-1">Tài khoản / Email / Số điện thoại <span class="text-danger">*</span></label>
+                            <input type="text" id="loginTaiKhoan" name="TaiKhoan" class="auth-input" placeholder="Nhập tên đăng nhập (vd: nhathuy)" required />
+                        </div>
+                        <div class="form-group mb-4">
+                            <label class="font-weight-bold mb-1">Mật khẩu <span class="text-danger">*</span></label>
+                            <input type="password" id="loginMatKhau" name="MatKhau" class="auth-input" placeholder="Nhập mật khẩu" required />
+                        </div>
+                        <button type="submit" class="boxed-btn w-100 border-0" style="background-color: #F28123; color:#fff; border-radius: 50px; padding: 13px; font-weight: bold; font-size: 16px; cursor: pointer;">
+                            <i class="fas fa-sign-in-alt"></i> Đăng Nhập Ngay
+                        </button>
+                    }
+
+                    <!-- Gợi ý tài khoản khách hàng có sẵn -->
+                    <div class="demo-account-box">
+                        <div style="font-weight: 700; color: #d35400; margin-bottom: 8px;">
+                            <i class="fas fa-user-check"></i> Tài khoản khách hàng mẫu có sẵn:
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>1. <strong>Trần Nhật Huy</strong> — TK: <code>nhathuy</code> | MK: <code>123456</code></span>
+                            <button type="button" class="demo-btn" onclick="fillDemoLogin('nhathuy', '123456')">Điền nhanh</button>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>2. <strong>Nguyễn Văn An</strong> — TK: <code>annguyen</code> | MK: <code>123456</code></span>
+                            <button type="button" class="demo-btn" onclick="fillDemoLogin('annguyen', '123456')">Điền nhanh</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KHUNG ĐĂNG KÝ -->
+                <div id="pane-register" class="auth-pane @(activeTab == "register" ? "active" : "")">
+                    @using (Html.BeginForm("DangKy", "Default", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold mb-1">Họ và tên khách hàng <span class="text-danger">*</span></label>
+                            @Html.TextBoxFor(m => m.HoTen, new { @class = "auth-input", placeholder = "Ví dụ: Trần Nhật Huy", required = "required" })
+                            @if (ViewBag.ErrHoTen != null) { <small class="text-danger d-block mt-1">@ViewBag.ErrHoTen</small> }
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="font-weight-bold mb-1">Tên tài khoản <span class="text-danger">*</span></label>
+                                @Html.TextBoxFor(m => m.TaiKhoan, new { @class = "auth-input", placeholder = "vd: khachhang01", required = "required" })
+                                @if (ViewBag.ErrTaiKhoan != null) { <small class="text-danger d-block mt-1">@ViewBag.ErrTaiKhoan</small> }
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="font-weight-bold mb-1">Số điện thoại <span class="text-danger">*</span></label>
+                                @Html.TextBoxFor(m => m.DienThoaiKH, new { @class = "auth-input", placeholder = "0901234567", required = "required" })
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold mb-1">Địa chỉ Email <span class="text-danger">*</span></label>
+                            @Html.TextBoxFor(m => m.Email, new { @class = "auth-input", type = "email", placeholder = "email@example.com", required = "required" })
+                            @if (ViewBag.ErrEmail != null) { <small class="text-danger d-block mt-1">@ViewBag.ErrEmail</small> }
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="font-weight-bold mb-1">Mật khẩu <span class="text-danger">*</span></label>
+                                @Html.PasswordFor(m => m.MatKhau, new { @class = "auth-input", placeholder = "Nhập mật khẩu", required = "required" })
+                                @if (ViewBag.ErrMatKhau != null) { <small class="text-danger d-block mt-1">@ViewBag.ErrMatKhau</small> }
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="font-weight-bold mb-1">Nhập lại mật khẩu <span class="text-danger">*</span></label>
+                                <input type="password" name="NhapLaiMK" class="auth-input" placeholder="Xác nhận mật khẩu" required />
+                                @if (ViewBag.ErrNhapLaiMK != null) { <small class="text-danger d-block mt-1">@ViewBag.ErrNhapLaiMK</small> }
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="font-weight-bold mb-1">Địa chỉ giao hàng mặc định</label>
+                            @Html.TextBoxFor(m => m.DiaChiKH, new { @class = "auth-input", placeholder = "Số nhà, tên đường, phường/xã, tỉnh/thành phố..." })
+                        </div>
+
+                        <button type="submit" class="boxed-btn w-100 border-0" style="background-color: #F28123; color:#fff; border-radius: 50px; padding: 13px; font-weight: bold; font-size: 16px; cursor: pointer;">
+                            <i class="fas fa-user-plus"></i> Hoàn Tất Đăng Ký Tài Khoản
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end auth section -->
+
+<script>
+    function switchAuthTab(tabName) {
+        var btnLogin = document.getElementById('btn-tab-login');
+        var btnReg = document.getElementById('btn-tab-register');
+        var paneLogin = document.getElementById('pane-login');
+        var paneReg = document.getElementById('pane-register');
+
+        if (tabName === 'register') {
+            btnLogin.classList.remove('active');
+            btnReg.classList.add('active');
+            paneLogin.classList.remove('active');
+            paneReg.classList.add('active');
+        } else {
+            btnReg.classList.remove('active');
+            btnLogin.classList.add('active');
+            paneReg.classList.remove('active');
+            paneLogin.classList.add('active');
+        }
+    }
+
+    function fillDemoLogin(user, pass) {
+        switchAuthTab('login');
+        document.getElementById('loginTaiKhoan').value = user;
+        document.getElementById('loginMatKhau').value = pass;
+    }
+</script>
+
+<!-- logo carousel -->
+@Html.Action("logo", "Default")
+<!-- end logo carousel -->
+
+<!-- footer -->
+@Html.Action("footer", "Default")
+<!-- end footer -->
+
+<!-- copyright -->
+@Html.Action("coopyright", "Default")
+<!-- end copyright -->

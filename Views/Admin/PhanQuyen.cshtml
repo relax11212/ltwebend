@@ -1,0 +1,48 @@
+﻿@model ltwebend.Models.ACCOUNT
+@{
+    ViewBag.Title = "Phân Quyền Cho: " + Model.TaiKhoan;
+    Layout = "~/Views/_AdminLayout.cshtml";
+    var listChucNang = ViewBag.ChucNang as List<ltwebend.Models.ChucNangQuyen>;
+    var quyenDaCo = ViewBag.QuyenDaCo as List<string> ?? new List<string>();
+}
+
+<div class="admin-card" style="max-width: 700px; margin: 0 auto;">
+    <h5 class="fw-bold mb-3 text-warning"><i class="fas fa-shield-alt me-2"></i>Thiết lập quyền cho tài khoản: @Model.TaiKhoan (@Model.HoTen)</h5>
+
+    @using (Html.BeginForm("PhanQuyen", "Admin", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.ID" />
+
+        <div class="mb-4">
+            <p class="text-muted small">Đánh dấu vào các chức năng mà tài khoản này được phép truy cập và thực thi:</p>
+            <div class="row g-2 p-3 bg-light rounded border">
+                @if (listChucNang != null)
+                {
+                    foreach (var cn in listChucNang)
+                    {
+                        bool daCo = quyenDaCo.Contains(cn.MaChucNang);
+                        <div class="col-md-6 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="chon" value="@cn.MaChucNang" id="cn_@cn.ID" @(daCo ? "checked" : "") />
+                                <label class="form-check-label" for="cn_@cn.ID">
+                                    <strong>@cn.TenChucNang</strong>
+                                    <small class="d-block text-muted">@cn.MoTa</small>
+                                </label>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between pt-3 border-top">
+            <a href="@Url.Action("DanhSachTaiKhoan", "Admin")" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Quay lại
+            </a>
+            <button type="submit" class="btn btn-warning text-dark fw-bold px-4">
+                <i class="fas fa-save me-1"></i> Cập nhật quyền
+            </button>
+        </div>
+    }
+</div>

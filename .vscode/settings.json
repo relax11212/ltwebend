@@ -1,0 +1,9 @@
+﻿{
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": true,
+  "explorer.fileNesting.patterns": {
+    "Model1.edmx": "Model1.Context.tt, Model1.Designer.cs, Model1.edmx.diagram, Model1.tt",
+    "Model1.Context.tt": "Model1.Context.cs",
+    "Model1.tt": "Model1.cs, ACCOUNT.cs, ChucNangQuyen.cs, CTDONHANG.cs, DANHMUC.cs, DONDATHANG.cs, KHACHHANG.cs, LienHe.cs, PhanQuyenTaiKhoan.cs, SANPHAM.cs"
+  }
+}

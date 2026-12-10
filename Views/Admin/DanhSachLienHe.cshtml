@@ -1,0 +1,58 @@
+﻿@model IEnumerable<ltwebend.Models.LienHe>
+@{
+    ViewBag.Title = "Hộp Thư Liên Hệ & Phản Hồi";
+    Layout = "~/Views/_AdminLayout.cshtml";
+}
+
+<div class="admin-card p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width: 70px;">ID</th>
+                    <th>Người gửi</th>
+                    <th>Chủ đề / Tiêu đề</th>
+                    <th>Nội dung</th>
+                    <th style="width: 150px;">Thời gian</th>
+                    <th style="width: 90px;" class="text-center">Xóa</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>#@item.ID</td>
+                            <td>
+                                <div class="fw-bold">@item.HoTen</div>
+                                <small class="text-muted"><i class="fas fa-envelope me-1"></i>@item.Email</small>
+                                @if (!string.IsNullOrEmpty(item.DienThoai))
+                                {
+                                    <small class="d-block text-muted"><i class="fas fa-phone me-1"></i>@item.DienThoai</small>
+                                }
+                            </td>
+                            <td><span class="badge bg-light text-dark border">@item.TieuDe</span></td>
+                            <td>@item.NoiDung</td>
+                            <td>@(item.NgayGui.HasValue ? item.NgayGui.Value.ToString("dd/MM/yyyy HH:mm") : "")</td>
+                            <td class="text-center">
+                                <a href="@Url.Action("XoaLienHe", "Admin", new { id = item.ID })" 
+                                   class="btn btn-sm btn-outline-danger" 
+                                   onclick="return confirm('Bạn có chắc muốn xóa liên hệ này?');" 
+                                   title="Xóa">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">Chưa có liên hệ nào từ khách hàng.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

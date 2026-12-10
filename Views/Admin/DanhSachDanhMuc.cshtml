@@ -1,0 +1,61 @@
+﻿@model IEnumerable<ltwebend.Models.DANHMUC>
+@{
+    ViewBag.Title = "Quản Lý Danh Mục Trái Cây";
+    Layout = "~/Views/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">Danh sách các danh mục / chủng loại</h5>
+    <a href="@Url.Action("ThemDanhMuc", "Admin")" class="btn btn-success fw-bold">
+        <i class="fas fa-plus me-1"></i> Thêm danh mục mới
+    </a>
+</div>
+
+<div class="admin-card p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width: 100px;">Mã DM</th>
+                    <th>Tên danh mục</th>
+                    <th style="width: 200px;">Số lượng sản phẩm</th>
+                    <th style="width: 180px;" class="text-center">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><strong>#@item.MaDM</strong></td>
+                            <td class="fw-bold text-dark">@item.TenDanhMuc</td>
+                            <td>
+                                <span class="badge bg-info text-dark fs-6">
+                                    @(item.SANPHAM != null ? item.SANPHAM.Count : 0) sản phẩm
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <a href="@Url.Action("SuaDanhMuc", "Admin", new { id = item.MaDM })" class="btn btn-sm btn-outline-primary me-1" title="Sửa">
+                                    <i class="fas fa-edit"></i> Sửa
+                                </a>
+                                <a href="@Url.Action("XoaDanhMuc", "Admin", new { id = item.MaDM })" 
+                                   class="btn btn-sm btn-outline-danger" 
+                                   onclick="return confirm('Bạn có chắc muốn xóa danh mục này?');" 
+                                   title="Xóa">
+                                    <i class="fas fa-trash-alt"></i> Xóa
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="text-center py-4 text-muted">Chưa có danh mục nào.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
